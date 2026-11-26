@@ -22,6 +22,8 @@ Player Player8;
 Player Player9;
 Player Player10;
 
+int Player_Number = 0;
+
 /*
 Print the vector passed
 \param vect Must be a string vector
@@ -52,7 +54,6 @@ Create the player names vecotr and set the names
 void Player_Creation(vector<string>& Player_Names){
 	// Initialise the variables used
 	string Player_Name;
-	int Player_Number;
 
 	// Get the number of players
 	cout << "How many players do you want? (1-10): ";
@@ -92,6 +93,10 @@ bool Game_Loop(Player& Current_Player, Deck& Reserve, Deck& Discard) {
 	bool Can_Play = false;
 	bool winner = false;
 	int choice;
+
+	if (Current_Player.getHandSize() == 0) {
+		winner = true;
+	}
 
 	while (Finished == false) {
 		system("cls");
@@ -142,6 +147,33 @@ bool Game_Loop(Player& Current_Player, Deck& Reserve, Deck& Discard) {
 	return winner;
 }
 
+/*
+Get hand
+Loop over each element
+For each element determine the score
+Add to total score
+Return score
+*/
+int Get_Score(Player Player) {
+	vector<Card> Cards = Player.getHand();
+	int Value = 0;
+	int Total = 0;
+
+	for (int i = 0; i < Player.getHandSize(); i++) {
+		Value = Cards[i].getRank();
+		if (Value > 10) {
+			Total += 10;
+		}
+		else if (Value == 8){
+			Total += 50;
+		}
+		else {
+			Total += Value;
+		}
+	}
+	return Total;
+}
+
 int main()
 {
 	// Print a Welcome Message
@@ -181,20 +213,31 @@ int main()
 	}
 
 	// Loop over each player and let them play if they are not NULL
-	// TODO add more than one turn for each player
 	bool won = false;
 	string winner;
+	int Score = 0;
 
+	// i is the current player 
 	while (won == false) {
-		for (int i = 1; i < 11; i++) {
+		for (int i = 1; i <= Player_Number; i++) {
 			if (Player_Map[i].getName() != "NULL") {
 				won = Game_Loop(Player_Map[i], Reserve, Discard);
 				if (won == true) {
 					winner = Player_Names[i - 1];
+					for (int j = 1; j <= Player_Number; j++) {
+						if (j != i) {
+							Score += Get_Score(Player_Map[j]);
+						}
+					}
+					break;
 				}
+
 			}
 		}
 	}
+
+	// Print the winner
 	system("cls");
-	cout << "The winner is " << winner;
+	cout << "The winner is " << winner << endl;
+	cout << "Their Score is " << Score;
 }
