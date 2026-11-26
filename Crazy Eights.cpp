@@ -147,13 +147,6 @@ bool Game_Loop(Player& Current_Player, Deck& Reserve, Deck& Discard) {
 	return winner;
 }
 
-/*
-Get hand
-Loop over each element
-For each element determine the score
-Add to total score
-Return score
-*/
 int Get_Score(Player Player) {
 	vector<Card> Cards = Player.getHand();
 	int Value = 0;
